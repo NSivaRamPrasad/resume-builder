@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Resume Builder Pro</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', Arial, sans-serif;
+    background: #f0f4f8;
+    min-height: 100vh;
+  }
+
+  /* ── TOP NAV ── */
+  .topbar {
+    background: #0f172a;
+    color: white;
+    padding: 14px 28px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .topbar .logo {
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .topbar .logo span { color: #3b82f6; }
+  .topbar .tagline {
+    font-size: 0.78rem;
+    color: #94a3b8;
+    margin-left: 4px;
+    margin-top: 1px;
+  }
+
+  /* ── LAYOUT ── */
+  .workspace {
+    display: flex;
+    gap: 0;
+    height: calc(100vh - 52px);
+    overflow: hidden;
+  }
+
+  /* ── LEFT PANEL ── */
+  .panel {
+    width: 380px;
+    min-width: 320px;
+    background: #ffffff;
+    border-right: 1px solid #e2e8f0;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+
+  .panel-header {
+    padding: 20px 24px 12px;
+    border-bottom: 1px solid #e2e8f0;
+    position: sticky;
+    top: 0;
+    background: white;
+    z-index: 10;
+  }
+  .panel-header h2 {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #0f172a;
+    border: none;
+    padding: 0;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  .panel-header p {
+    font-size: 0.78rem;
+    color: #64748b;
+    margin-top: 2px;
+  }
+
+  .form-body { padding: 16px 24px 24px; }
+
+  /* Section labels */
+  .field-group { margin-bottom: 18px; }
+  .field-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #64748b;
+    margin-bottom: 8px;
+    display: block;
+  }
+
+  /* Inputs */
+  .panel input[type="text"],
+  .panel input[type="email"],
+  .panel input[type="tel"],
+  .panel textarea {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-family: 'Inter', Arial, sans-serif;
+    font-size: 0.875rem;
+    color: #1e293b;
+    background: #f8fafc;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    margin-bottom: 8px;
+    resize: vertical;
+  }
+  .panel input[type="text"]:focus,
+  .panel input[type="email"]:focus,
+  .panel input[type="tel"]:focus,
+  .panel textarea:focus {
+    outline: none;
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59,130,246,0.12);
+    background: white;
+  }
+  .panel textarea { height: 68px; }
+
+  .row-2 { display: flex; gap: 8px; }
+  .row-2 input { flex: 1; }
+
+  /* Photo upload */
+  .photo-upload-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    padding: 10px 12px;
+    border: 1.5px dashed #cbd5e1;
+    border-radius: 6px;
+    background: #f8fafc;
+    transition: border-color 0.15s;
+    font-size: 0.82rem;
+    color: #64748b;
+  }
+  .photo-upload-label:hover { border-color: #3b82f6; color: #3b82f6; }
+  .photo-upload-label svg { flex-shrink: 0; }
+  #image { display: none; }
+  #photo-preview {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+    display: none;
+    border: 2px solid #3b82f6;
+  }
+
+  /* Projects */
+  .project-card {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 10px;
+  }
+  .project-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .project-card-header span {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #475569;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .btn-remove {
+    background: none;
+    border: 1px solid #fca5a5;
+    color: #ef4444;
+    border-radius: 4px;
+    padding: 2px 8px;
+    font-size: 0.75rem;
+    cursor: pointer;
+    width: auto;
+    transition: background 0.15s;
+    font-family: 'Inter', Arial, sans-serif;
+  }
+  .btn-remove:hover { background: #fef2f2; }
+
+  .btn-add-project {
+    width: 100%;
+    padding: 9px;
+    background: none;
+    border: 1.5px dashed #3b82f6;
+    color: #3b82f6;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 600;
+    font-family: 'Inter', Arial, sans-serif;
+    transition: background 0.15s;
+    margin-top: 2px;
+  }
+  .btn-add-project:hover { background: #eff6ff; }
+
+  /* Action buttons */
+  .action-row { display: flex; gap: 8px; margin-top: 20px; }
+
+  .btn-primary {
+    flex: 1;
+    padding: 11px;
+    background: #1d4ed8;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    font-weight: 600;
+    font-size: 0.875rem;
+    cursor: pointer;
+    font-family: 'Inter', Arial, sans-serif;
+    transition: background 0.15s, transform 0.1s;
+  }
+  .btn-primary:hover { background: #1e40af; }
+  .btn-primary:active { transform: scale(0.98); }
+
+  .btn-secondary {
+    flex: 1;
+    padding: 11px;
+    background: #0f172a;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    font-weight: 600;
+    font-size: 0.875rem;
+    cursor: pointer;
+    font-family: 'Inter', Arial, sans-serif;
+    transition: background 0.15s, transform 0.1s;
+  }
+  .btn-secondary:hover { background: #1e293b; }
+  .btn-secondary:active { transform: scale(0.98); }
+
+  /* ATS */
+  .ats-card {
+    margin-top: 20px;
+    background: #0f172a;
+    border-radius: 8px;
+    padding: 16px;
+    color: white;
+  }
+  .ats-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .ats-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #94a3b8;
+  }
+  #atsScore {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #64748b;
+  }
+  .ats-bar-bg {
+    background: #1e293b;
+    border-radius: 999px;
+    height: 6px;
+    overflow: hidden;
+    margin-bottom: 10px;
+  }
+  #atsBar {
+    height: 6px;
+    border-radius: 999px;
+    background: #3b82f6;
+    width: 0%;
+    transition: width 0.5s ease;
+  }
+  #atsTips {
+    font-size: 0.78rem;
+    color: #94a3b8;
+    line-height: 1.6;
+  }
+  #atsTips li { margin-left: 14px; margin-top: 3px; }
+
+  /* ── RIGHT RESUME PREVIEW ── */
+  .preview-pane {
+    flex: 1;
+    overflow-y: auto;
+    background: #e2e8f0;
+    padding: 32px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .preview-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #94a3b8;
+    margin-bottom: 16px;
+    align-self: flex-start;
+  }
+
+  /* The actual resume — professional tight margins */
+  #resume {
+    background: white;
+    width: 100%;
+    max-width: 760px;
+    padding: 40px 48px 48px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.12);
+    border-radius: 4px;
+    min-height: 900px;
+  }
+
+  /* Resume internals */
+  #resume .r-header {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 20px;
+  }
+  #r-img {
+    width: 72px; height: 72px;
+    border-radius: 50%;
+    object-fit: cover;
+    display: none;
+    border: 3px solid #1d4ed8;
+    flex-shrink: 0;
+  }
+  #r-name {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.2;
+  }
+  .r-contact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 6px;
+  }
+  .r-contact span {
+    font-size: 0.82rem;
+    color: #475569;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .r-divider {
+    border: none;
+    border-top: 2px solid #e2e8f0;
+    margin: 12px 0;
+  }
+
+  #resume h2 {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #1d4ed8;
+    border: none;
+    border-bottom: 1.5px solid #bfdbfe;
+    padding-bottom: 4px;
+    margin-bottom: 8px;
+    margin-top: 14px;
+  }
+
+  #resume p, #resume li {
+    font-size: 0.88rem;
+    color: #334155;
+    line-height: 1.65;
+  }
+
+  #r-skills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 4px;
+  }
+  #r-skills span {
+    background: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
+    padding: 3px 11px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 500;
+  }
+
+  #r-projects { padding-left: 16px; margin-top: 4px; }
+  #r-projects li { margin-bottom: 6px; }
+  #r-projects li b { color: #0f172a; }
+
+  .r-placeholder { color: #cbd5e1 !important; font-style: italic; }
+
+  /* Print / PDF */
+  @media print {
+    .topbar, .panel, .preview-label { display: none !important; }
+    body, .workspace, .preview-pane { background: white !important; padding: 0 !important; }
+    #resume { box-shadow: none; border-radius: 0; padding: 1in; max-width: 100%; }
+  }
+
+  /* Topbar right */
+  .topbar-right {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .topbar-author {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    line-height: 1.3;
+  }
+  .author-name {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #f1f5f9;
+  }
+  .author-email {
+    font-size: 0.72rem;
+    color: #94a3b8;
+    text-decoration: none;
+    cursor: pointer;
+    transition: color 0.15s;
+  }
+  .author-email:hover {
+    color: #93c5fd;
+    text-decoration: underline;
+  }
+  .dhc-btn {
+    background: #f59e0b;
+    color: #0f172a;
+    font-weight: 700;
+    font-size: 0.78rem;
+    padding: 8px 14px;
+    border-radius: 6px;
+    text-decoration: none;
+    white-space: nowrap;
+    letter-spacing: 0.01em;
+    transition: background 0.15s, transform 0.1s;
+    border: none;
+    cursor: pointer;
+    display: inline-block;
+  }
+  .dhc-btn:hover { background: #fbbf24; transform: scale(1.03); }
+
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="logo">Resume<span>Builder</span> Pro</div>
+  <div class="tagline">— Professional resume in minutes</div>
+  <div class="topbar-right">
+    <div class="topbar-author">
+      <span class="author-name">N.Siva Ram Prasad</span>
+      <a href="https://mail.google.com/mail/?view=cm&to=nadellasivaramprasad@gmail.com" target="_blank" rel="noopener" class="author-email" style="pointer-events:auto;z-index:9999;position:relative;">nadellasivaramprasad@gmail.com</a>
+    </div>
+    <a href="https://digitalheroesco.com" target="_blank" class="dhc-btn">Built for Digital Heroes</a>
+  </div>
+</div>
+
+<div class="workspace">
+
+  <!-- ── LEFT PANEL ── -->
+  <div class="panel">
+    <div class="panel-header">
+      <h2>Resume Details</h2>
+      <p>Fill in your information, then click Generate.</p>
+    </div>
+
+    <div class="form-body">
+
+      <!-- Photo -->
+      <div class="field-group">
+        <span class="field-label">Profile Photo</span>
+        <label class="photo-upload-label" for="image">
+          <img id="photo-preview" alt="preview">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <span id="photo-label">Click to upload photo (optional)</span>
+        </label>
+        <input type="file" id="image" accept="image/*" onchange="previewPhoto(this)">
+      </div>
+
+      <!-- Personal -->
+      <div class="field-group">
+        <span class="field-label">Personal Info</span>
+        <input type="text" id="name" placeholder="Full Name">
+        <div class="row-2">
+          <input type="text" id="email" placeholder="Email Address">
+          <input type="text" id="phone" placeholder="Phone Number">
+        </div>
+      </div>
+
+      <!-- Education -->
+      <div class="field-group">
+        <span class="field-label">Education</span>
+        <textarea id="education" placeholder="e.g. B.Tech in Computer Science, XYZ University, 2020–2024"></textarea>
+      </div>
+
+      <!-- Skills -->
+      <div class="field-group">
+        <span class="field-label">Skills <span style="font-weight:400;text-transform:none;letter-spacing:0">(comma separated)</span></span>
+        <textarea id="skills" placeholder="e.g. Python, React, SQL, Node.js, Machine Learning"></textarea>
+      </div>
+
+      <!-- Experience -->
+      <div class="field-group">
+        <span class="field-label">Experience</span>
+        <textarea id="experience" placeholder="e.g. Software Intern, ABC Corp (Jun–Aug 2023) — Built REST APIs using Node.js"></textarea>
+      </div>
+
+      <!-- Projects -->
+      <div class="field-group">
+        <span class="field-label">Projects</span>
+        <div id="projectsContainer"></div>
+        <button class="btn-add-project" onclick="addProject()">+ Add Project</button>
+      </div>
+
+      <!-- Actions -->
+      <div class="action-row">
+        <button class="btn-primary" onclick="generateResume()">⚡ Generate</button>
+        <button class="btn-secondary" onclick="downloadPDF()">⬇ Download PDF</button>
+      </div>
+
+      <!-- ATS -->
+      <div class="ats-card">
+        <div class="ats-card-header">
+          <span class="ats-label">ATS Score</span>
+          <span id="atsScore">—</span>
+        </div>
+        <div class="ats-bar-bg"><div id="atsBar"></div></div>
+        <div id="atsTips" style="color:#64748b;font-size:0.78rem;">Generate your resume to see your ATS score.</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── RIGHT PREVIEW ── -->
+  <div class="preview-pane">
+    <div class="preview-label">Live Preview</div>
+
+    <div id="resume">
+
+      <div class="r-header">
+        <img id="r-img" alt="Profile">
+        <div>
+          <div id="r-name" class="r-placeholder">Your Name</div>
+          <div class="r-contact">
+            <span id="r-email" style="display:none"></span>
+            <span id="r-phone" style="display:none"></span>
+          </div>
+        </div>
+      </div>
+
+      <hr class="r-divider">
+
+      <h2>Education</h2>
+      <p id="r-education" class="r-placeholder">Your education details will appear here.</p>
+
+      <h2>Skills</h2>
+      <div id="r-skills"><span style="color:#cbd5e1;font-size:0.82rem;font-style:italic;">Your skills will appear as badges.</span></div>
+
+      <h2>Experience</h2>
+      <p id="r-experience" class="r-placeholder">Your experience will appear here.</p>
+
+      <h2>Projects</h2>
+      <ul id="r-projects">
+        <li class="r-placeholder">Your projects will appear here.</li>
+      </ul>
+
+    </div>
+  </div>
+
+</div>
+
+<script>
+let projectCount = 0;
+
+function previewPhoto(input) {
+  if (input.files && input.files[0]) {
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const prev = document.getElementById('photo-preview');
+      prev.src = e.target.result;
+      prev.style.display = 'block';
+      document.getElementById('photo-label').textContent = 'Photo selected ✓';
+    };
+    reader.readAsDataURL(input.files[0]);
+  }
+}
+
+function addProject() {
+  projectCount++;
+  const container = document.getElementById('projectsContainer');
+  const div = document.createElement('div');
+  div.classList.add('project-card');
+  div.id = 'proj-' + projectCount;
+  div.innerHTML = `
+    <div class="project-card-header">
+      <span>Project ${projectCount}</span>
+      <button class="btn-remove" onclick="document.getElementById('proj-${projectCount}').remove()">✕ Remove</button>
+    </div>
+    <input type="text" placeholder="Project Title" class="p-title">
+    <textarea placeholder="Brief description — what it does, tech used, your role" class="p-desc"></textarea>
+  `;
+  container.appendChild(div);
+}
+
+function generateResume() {
+  // Name
+  const name = document.getElementById('name').value.trim();
+  const nameEl = document.getElementById('r-name');
+  nameEl.textContent = name || 'Your Name';
+  nameEl.classList.toggle('r-placeholder', !name);
+
+  // Email
+  const email = document.getElementById('email').value.trim();
+  const emailEl = document.getElementById('r-email');
+  if (email) {
+    emailEl.innerHTML = '✉ ' + email;
+    emailEl.style.display = 'flex';
+  } else {
+    emailEl.style.display = 'none';
+  }
+
+  // Phone
+  const phone = document.getElementById('phone').value.trim();
+  const phoneEl = document.getElementById('r-phone');
+  if (phone) {
+    phoneEl.innerHTML = '📞 ' + phone;
+    phoneEl.style.display = 'flex';
+  } else {
+    phoneEl.style.display = 'none';
+  }
+
+  // Photo
+  const imgInput = document.getElementById('image');
+  const rImg = document.getElementById('r-img');
+  if (imgInput.files && imgInput.files[0]) {
+    const reader = new FileReader();
+    reader.onload = e => { rImg.src = e.target.result; rImg.style.display = 'block'; };
+    reader.readAsDataURL(imgInput.files[0]);
+  }
+
+  // Education
+  const edu = document.getElementById('education').value.trim();
+  const eduEl = document.getElementById('r-education');
+  eduEl.textContent = edu || 'Your education details will appear here.';
+  eduEl.classList.toggle('r-placeholder', !edu);
+
+  // Skills
+  const skillsRaw = document.getElementById('skills').value.trim();
+  const skillsDiv = document.getElementById('r-skills');
+  skillsDiv.innerHTML = '';
+  if (skillsRaw) {
+    skillsRaw.split(',').forEach(s => {
+      const t = s.trim();
+      if (t) {
+        const span = document.createElement('span');
+        span.textContent = t;
+        skillsDiv.appendChild(span);
+      }
+    });
+  } else {
+    skillsDiv.innerHTML = '<span style="color:#cbd5e1;font-size:0.82rem;font-style:italic;">Your skills will appear as badges.</span>';
+  }
+
+  // Experience
+  const exp = document.getElementById('experience').value.trim();
+  const expEl = document.getElementById('r-experience');
+  expEl.textContent = exp || 'Your experience will appear here.';
+  expEl.classList.toggle('r-placeholder', !exp);
+
+  // Projects
+  const titles = document.querySelectorAll('.p-title');
+  const descs  = document.querySelectorAll('.p-desc');
+  const list   = document.getElementById('r-projects');
+  list.innerHTML = '';
+  let projCount = 0;
+  for (let i = 0; i < titles.length; i++) {
+    const t = titles[i].value.trim();
+    const d = descs[i].value.trim();
+    if (t) {
+      const li = document.createElement('li');
+      li.innerHTML = '<b>' + t + '</b>' + (d ? ' — ' + d : '');
+      list.appendChild(li);
+      projCount++;
+    }
+  }
+  if (projCount === 0) {
+    list.innerHTML = '<li class="r-placeholder">Your projects will appear here.</li>';
+  }
+
+  // ATS Score
+  calcATS(!!name, !!email, !!phone, !!edu, !!skillsRaw, !!exp, projCount > 0);
+}
+
+function calcATS(hasName, hasEmail, hasPhone, hasEdu, hasSkills, hasExp, hasProj) {
+  const weights = [
+    [hasName,   15, 'Add your full name.'],
+    [hasEmail,  15, 'Add your email address.'],
+    [hasPhone,  10, 'Add a phone number.'],
+    [hasEdu,    20, 'Fill in your education.'],
+    [hasSkills, 20, 'List your skills.'],
+    [hasExp,    10, 'Add work or internship experience.'],
+    [hasProj,   10, 'Add at least one project.'],
+  ];
+  let score = 0;
+  const tips = [];
+  weights.forEach(([has, pts, tip]) => { if (has) score += pts; else tips.push(tip); });
+
+  document.getElementById('atsScore').textContent = score + '%';
+  document.getElementById('atsScore').style.color = score >= 80 ? '#4ade80' : score >= 50 ? '#fbbf24' : '#f87171';
+  document.getElementById('atsBar').style.width = score + '%';
+  document.getElementById('atsBar').style.background = score >= 80 ? '#4ade80' : score >= 50 ? '#fbbf24' : '#f87171';
+  document.getElementById('atsTips').innerHTML = tips.length
+    ? '<ul>' + tips.map(t => '<li>' + t + '</li>').join('') + '</ul>'
+    : '✅ Resume looks complete!';
+}
+
+function downloadPDF() {
+  const el = document.getElementById('resume');
+  const opt = {
+    margin:      [15, 18, 15, 18],
+    filename:    'resume.pdf',
+    image:       { type: 'jpeg', quality: 0.98 },
+    html2canvas: { scale: 2, useCORS: true },
+    jsPDF:       { unit: 'mm', format: 'a4', orientation: 'portrait' }
+  };
+  html2pdf().set(opt).from(el).save();
+}
+</script>
+</body>
+</html>

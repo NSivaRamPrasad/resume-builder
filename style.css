@@ -1,0 +1,208 @@
+body {
+  font-family: Arial, sans-serif;
+  background: #eef2f7;
+  margin: 0;
+}
+
+.container {
+  display: flex;
+  gap: 20px;
+  padding: 20px;
+  align-items: flex-start;
+}
+
+/* ── LEFT PANEL ── */
+.form-section {
+  width: 40%;
+  background: white;
+  padding: 20px;
+  border-radius: 10px;
+  box-sizing: border-box;
+}
+
+input[type="text"],
+input[type="file"],
+textarea {
+  width: 100%;
+  margin: 6px 0;
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  box-sizing: border-box;
+  font-family: Arial, sans-serif;
+  font-size: 0.9rem;
+}
+
+textarea {
+  height: 70px;
+  resize: vertical;
+}
+
+button {
+  width: 100%;
+  padding: 10px;
+  margin-top: 10px;
+  background: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.95rem;
+  transition: background 0.2s;
+}
+
+button:hover {
+  background: #1d4ed8;
+}
+
+/* Project dynamic entries */
+.project-entry {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 10px;
+  margin: 8px 0;
+}
+
+.project-entry input,
+.project-entry textarea {
+  margin: 4px 0;
+}
+
+.remove-btn {
+  background: #ef4444 !important;
+  margin-top: 6px;
+  font-size: 0.82rem;
+  padding: 6px 10px;
+  width: auto !important;
+}
+
+.remove-btn:hover {
+  background: #dc2626 !important;
+}
+
+/* ATS Box */
+.ats-box {
+  margin-top: 20px;
+  padding: 14px;
+  background: #111827;
+  color: white;
+  border-radius: 8px;
+}
+
+.ats-box h3 {
+  margin: 0 0 8px 0;
+  font-size: 1rem;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.ats-box ul {
+  padding-left: 18px;
+  margin: 6px 0 0 0;
+  font-size: 0.85rem;
+  color: #cbd5e1;
+}
+
+/* ── RIGHT RESUME — 1-inch (96px) margins on all sides ── */
+.resume {
+  width: 60%;
+  background: white;
+  padding: 96px;          /* 1 inch = 96px at 96 dpi */
+  border-radius: 10px;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+/* Header */
+.header {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.header img {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.header h1 {
+  margin: 0 0 4px 0;
+  font-size: 1.6rem;
+}
+
+.header p {
+  margin: 2px 0;
+  color: #475569;
+  font-size: 0.9rem;
+}
+
+hr {
+  border: none;
+  border-top: 1px solid #e2e8f0;
+  margin: 16px 0;
+}
+
+h2 {
+  border-bottom: 2px solid #2563eb;
+  padding-bottom: 4px;
+  margin: 20px 0 8px 0;
+  font-size: 1.05rem;
+  color: #1e293b;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* Skills badges */
+#r-skills span {
+  display: inline-block;
+  background: #2563eb;
+  color: white;
+  padding: 4px 12px;
+  margin: 3px;
+  border-radius: 20px;
+  font-size: 0.82rem;
+}
+
+/* Project list */
+#r-projects {
+  padding-left: 18px;
+  margin: 0;
+}
+
+#r-projects li {
+  margin-bottom: 6px;
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .container {
+    flex-direction: column;
+  }
+  .form-section,
+  .resume {
+    width: 100%;
+  }
+  .resume {
+    padding: 48px; /* ~0.5 inch on mobile */
+  }
+}
+
+/* Print styles — keeps 1-inch margins in the browser's print dialog too */
+@media print {
+  .form-section { display: none; }
+  body { background: white; }
+  .container { padding: 0; }
+  .resume {
+    width: 100%;
+    border-radius: 0;
+    padding: 1in;
+    box-shadow: none;
+  }
+}
